@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Text to Speech & Speech to Text</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      color: black;
+      background: url("pics.jpg");
+      margin: 20px;
+      padding-top: 10px;
+      align-items: center;
+      box-sizing: border-box;
+      background-size: cover;
+    }
+    .main-heading {
+      color: yellow;
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 30px;
+      width: 100%;
+    }
+    .frames-container {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1400px;
+      gap: 40px;
+      box-sizing: border-box;
+    }
+    .frame {
+      background-color: pink;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 50px;
+      width: 100%;
+      height: 850px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+    .frame:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    h1 {
+      text-align: center;
+      margin: 0 0 20px 0;
+    }
+    .text-container {
+      width: 100%;
+      height: 100%;
+      margin: 1px 0;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: Arial, sans-serif;
+      background-color: white;
+      outline: none;
+      cursor: text;
+      user-select: text;
+      box-sizing: border-box;
+    }
+    .controls {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 5px 10px;
+      font-size: 14px;
+      background-color: #4CAF50;
+      border: none;
+      width:100%;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+      width: 80px;
+      height: 40px;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+      box-sizing: border-box;
+    }
+    button:hover:not(:disabled) {
+      transform: scale(1.1);
+      background-color: #45a049;
+    }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+      width: 100px;
+      transform: none;
+    }
+    select {
+      padding: 10px;
+      font-size: 16px;
+      margin: 0 10px 25px 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    select[multiple] {
+      height: 170px;
+      width: 50%;
+    }
+    .progress-container {
+      width: 95%;
+      height: 10px;
+      background-color: #ccc;
+      border-radius: 5px;
+      margin: 15px 0 0 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background-color: #4CAF50;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+    .time-indicator {
+      font-size: 14px;
+      margin-top: 10px;
+      width: 95%;
+      text-align: left;
+    }
+    #stt-output {
+      width: 100%;
+      border-radius: 5px;
+      height: 100%;
+      resize: none;
+    }
+    .slider {
+      width: 30%;
+    }
+    textarea {
+      width: 95%;
+      height: 100%;
+      resize: none;
+      border: none;
+      background-color: white;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    .highlight {
+      background-color: yellow;
+      font-weight: bold;
+    }
+    #stt-language-select1 {
+      width: 50%;
+    }
+    #language-select{
+      width:21%;
+    }
+    .text-container:empty::before {
+      content: "Enter-text-here";
+      color: #888;
+      pointer-events: none;
+    }
+.main-heading {
+  display: flex;
+  justify-content: center; /* center everything first */
+  align-items: center;     /* vertical alignment */
+  position: relative;      /* for absolute positioning of links */
+  padding: 10px;
+}
+
+.main-heading .links {
+  position: absolute;
+  right: 20px; /* pushes links to the far right */
+}
+
+.main-heading .links a {
+  margin-left: 10px;
+  text-decoration: none;
+  color: blue;
+  font-size: 14px; /* smaller font */
+}
+
+.main-heading .links a:hover {
+  text-decoration: underline;
+}
+.links {
+    margin-left: 15px;
+  }
+  .links .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    margin-left: 10px;
+    background-color: gold;
+    color: blue;
+    
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .links .btn:hover {
+
+    background-color: darkorange;
+    color: white;
+  }
+
+  </style>
+</head>
+<body>
+<h1 class="main-heading">
+  <span>Global Voices, Local Clarity</span>
+  <span class="links">
+    <a href="login.html" class="btn">Login</a>
+    <a href="register.html" class="btn">Register</a>
+  </span>
+</h1>
+
+
+  <div class="frames-container">
+  
+    <!-- TEXT TO SPEECH FRAME -->
+    <div class="frame">
+
+      <h1> &nbsp;&nbsp; &nbsp; Text to Speech 🔊</h1>
+      <br>
+      <div>
+        <label for="speed-range"><b>&nbsp;&nbsp;Speed:</b> <span id="speed-value">1.0</span>x</label>
+        <input id="speed-range" type="range" class="slider" min="0.1" max="3" step="0.1" value="1.0" />
+
+        <label for="language-select">&nbsp;&nbsp;&nbsp;<b>Select Language:</b></label>
+        <select id="language-select">
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ur-IN">Urdu</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="it-IT">Italian</option>
+          <option value="pt-BR">Portuguese (Brazil)</option>
+          <option value="ru-RU">Russian</option>
+          <option value="ar-SA">Arabic (Saudi Arabia)</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="nl-NL">Dutch</option>
+        </select>
+      </div>
+
+      <div class="text-container" id="text-container" contenteditable="true" spellcheck="false"></div>
+      <br>
+      <div class="controls">
+        <button id="start-button">Start</button>
+        <button id="pause-button" disabled>Pause</button>
+        <button id="resume-button" disabled>Resume</button>
+        <button id="stop-button" disabled>Stop</button>
+      </div>
+
+      <div class="progress-container">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div class="time-indicator">
+        <b>Completion Time: </b> <span id="time-completion">0:00 / 0:00</span>
+      </div>
+    </div>
+
+    <!-- SPEECH TO TEXT FRAME -->
+    <div class="frame" style="overflow-y:auto;">
+      <h1>Speech to Text 🔤</h1>
+      <br>
+      <div class="stt-language-select"><b> Prefer Languages :  </b>
+        <select id="stt-language-select1">
+          <option value="en-US" selected>English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="hi-IN">Hindi</option>
+          <option value="ta-IN">Tamil</option>
+          <option value="te-IN">Telugu</option>
+          <option value="mr-IN">Marathi</option>
+          <option value="ur-IN">Urdu</option>
+          <option value="bn-IN">Bengali</option>
+          <option value="gu-IN">Gujarati</option>
+          <option value="kn-IN">Kannada</option>
+          <option value="ml-IN">Malayalam</option>
+          <option value="pa-IN">Punjabi</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="de-DE">German</option>
+          <option value="it-IT">Italian</option>
+          <option value="pt-BR">Portuguese (Brazil)</option>
+          <option value="ru-RU">Russian</option>
+          <option value="ar-SA">Arabic (Saudi Arabia)</option>
+          <option value="zh-CN">Chinese (Simplified)</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="ko-KR">Korean</option>
+          <option value="nl-NL">Dutch</option>
+        </select>
+      </div>
+
+      <div class="controls">
+        <button id="stt-start">Start</button>
+        <button id="stt-pause" disabled>Pause</button>
+        <button id="stt-resume" disabled>Resume</button>
+        <button id="stt-stop" disabled>Stop</button>
+      </div>
+      <br>
+      <textarea
+        id="stt-output"
+        readonly
+        placeholder="Speech-to-text output will appear here..."
+      ></textarea>
+    </div>
+
+  </div>
+
+<script>
+    // --- Text to Speech ---
+    document.addEventListener("DOMContentLoaded", function() {
+      const startButton = document.getElementById("start-button");
+      const stopButton = document.getElementById("stop-button");
+      const pauseButton = document.getElementById("pause-button");
+      const resumeButton = document.getElementById("resume-button");
+      const textContainer = document.getElementById("text-container");
+      const progressBar = document.getElementById("progress-bar");
+      const timeCompletion = document.getElementById("time-completion");
+      const speedRange = document.getElementById("speed-range");
+      const languageSelect = document.getElementById("language-select");
+
+      let utterance = null;
+      let interval = null;
+
+      let speed = 1.0;
+      let language = "en-US";
+
+      let currentCharIndex = 0;
+      let startTime = 0;
+      let elapsedTimeBeforePause = 0;
+
+      function estimateDuration(text, rate) {
+        const baseCharsPerSecond = 10;
+        return text.length / (baseCharsPerSecond * rate);
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return minutes + ":" + (secs < 10 ? "0" : "") + secs;
+      }
+
+      function updateProgress() {
+        if (!utterance) return;
+
+        const now = Date.now();
+        const elapsed = elapsedTimeBeforePause + (now - startTime) / 1000;
+
+        const totalDuration = estimateDuration(textContainer.innerText.trim(), speed);
+        const progressPercent = Math.min((elapsed / totalDuration) * 100, 100);
+
+        progressBar.style.width = progressPercent + "%";
+        timeCompletion.textContent = formatTime(elapsed) + " / " + formatTime(totalDuration);
+
+        if (elapsed >= totalDuration) {
+          clearInterval(interval);
+        }
+      }
+
+      speedRange.addEventListener("input", function() {
+        speed = parseFloat(speedRange.value);
+        document.getElementById("speed-value").textContent = speed.toFixed(1);
+
+        if (!utterance) return;
+
+        const now = Date.now();
+        elapsedTimeBeforePause += (now - startTime) / 1000;
+
+        speechSynthesis.cancel();
+        startSpeechFromIndex(currentCharIndex);
+      });
+
+      languageSelect.addEventListener("change", function() {
+        language = languageSelect.value;
+        if (utterance) {
+          speechSynthesis.cancel();
+          startSpeechFromIndex(currentCharIndex);
+        }
+      });
+
+      startButton.addEventListener("click", function() {
+        const text = textContainer.innerText.trim();
+        if (!text) return;
+
+        currentCharIndex = 0;
+        elapsedTimeBeforePause = 0;
+
+        startSpeechFromIndex(currentCharIndex);
+        updateButtonsOnStart();
+        interval = setInterval(updateProgress, 100);
+      });
+
+      pauseButton.addEventListener("click", function() {
+        speechSynthesis.pause();
+        pauseButton.disabled = true;
+        resumeButton.disabled = false;
+
+        elapsedTimeBeforePause += (Date.now() - startTime) / 1000;
+        clearInterval(interval);
+      });
+
+      resumeButton.addEventListener("click", function() {
+        speechSynthesis.resume();
+        pauseButton.disabled = false;
+        resumeButton.disabled = true;
+
+        startTime = Date.now();
+        interval = setInterval(updateProgress, 100);
+      });
+
+      stopButton.addEventListener("click", function() {
+        speechSynthesis.cancel();
+        clearInterval(interval);
+        resetButtons();
+        progressBar.style.width = "0%";
+        timeCompletion.textContent = "0:00 / 0:00";
+        clearHighlights();
+      });
+
+      function resetButtons() {
+        startButton.disabled = false;
+        pauseButton.disabled = true;
+        resumeButton.disabled = true;
+        stopButton.disabled = true;
+      }
+
+      function updateButtonsOnStart() {
+        startButton.disabled = true;
+        pauseButton.disabled = false;
+        resumeButton.disabled = true;
+        stopButton.disabled = false;
+      }
+
+      function startSpeechFromIndex(charIndex) {
+        const text = textContainer.innerText.trim();
+        const textToSpeak = text.substring(charIndex);
+
+        if (!textToSpeak) {
+          resetButtons();
+          clearInterval(interval);
+          progressBar.style.width = "100%";
+          const totalDuration = estimateDuration(text, speed);
+          timeCompletion.textContent = formatTime(totalDuration) + " / " + formatTime(totalDuration);
+          return;
+        }
+
+        utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = language;
+        utterance.rate = speed;
+
+        utterance.onboundary = function(event) {
+          if (event.name === "word") {
+            currentCharIndex = charIndex + event.charIndex;
+            highlightText(currentCharIndex);
+          }
+        };
+
+        utterance.onend = function() {
+          clearInterval(interval);
+          resetButtons();
+          progressBar.style.width = "100%";
+          const totalDuration = estimateDuration(text, speed);
+          timeCompletion.textContent = formatTime(totalDuration) + " / " + formatTime(totalDuration);
+        };
+
+        speechSynthesis.speak(utterance);
+        startTime = Date.now();
+      }
+
+      function highlightText(charIndex) {
+        const text = textContainer.innerText.trim();
+        let resultHTML = "";
+        for (let i = 0; i < text.length; i++) {
+          if (i >= charIndex) {
+            resultHTML += text[i];
+          } else {
+            resultHTML += `<span class="highlight">${text[i]}</span>`;
+          }
+        }
+        textContainer.innerHTML = resultHTML;
+      }
+
+      function clearHighlights() {
+        const text = textContainer.innerText.trim();
+        textContainer.innerHTML = text;
+      }
+
+      textContainer.addEventListener('click', function(event) {
+        const charIndex = getCaretCharacterOffsetWithin(textContainer);
+        currentCharIndex = charIndex;
+        elapsedTimeBeforePause = 0;
+        speechSynthesis.cancel();
+        startSpeechFromIndex(currentCharIndex);
+      });
+
+      function getCaretCharacterOffsetWithin(element) {
+        let caretOffset = 0;
+        const selection = window.getSelection();
+        if (!selection.rangeCount) return 0;
+        const range = selection.getRangeAt(0);
+        const preRange = range.cloneRange();
+        preRange.selectNodeContents(element);
+        preRange.setEnd(range.endContainer, range.endOffset);
+        caretOffset = preRange.toString().length;
+        return caretOffset;
+      }
+    });
+
+    // --- Speech to Text ---
+    const sttLanguageSelect = document.getElementById("stt-language-select1");
+    const sttStartBtn = document.getElementById("stt-start");
+    const sttPauseBtn = document.getElementById("stt-pause");
+    const sttResumeBtn = document.getElementById("stt-resume");
+    const sttStopBtn = document.getElementById("stt-stop");
+    const sttOutput = document.getElementById("stt-output");
+
+    let recognition;
+    let isSttPaused = false;
+    let isSttStopped = true;
+    let finalTranscript = "";
+
+    function getSelectedLanguages() {
+      const options = Array.from(sttLanguageSelect.options);
+      const selectedLangs = options.filter(o => o.selected).map(o => o.value);
+      return selectedLangs.length > 0 ? selectedLangs.join('|') : 'en-US';
+    }
+
+    function setSttButtonsState({start, pause, resume, stop}) {
+      sttStartBtn.disabled = !start;
+      sttPauseBtn.disabled = !pause;
+      sttResumeBtn.disabled = !resume;
+      sttStopBtn.disabled = !stop;
+    }
+
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+      alert("Speech Recognition API not supported in this browser.");
+      setSttButtonsState({start:false,pause:false,resume:false,stop:false});
+    } else {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.lang = getSelectedLanguages();
+
+      recognition.onresult = (event) => {
+        let interimTranscript = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript + " ";
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        sttOutput.value = finalTranscript + interimTranscript;
+        sttOutput.scrollTop = sttOutput.scrollHeight;
+      };
+
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error", event.error);
+      };
+
+      recognition.onend = () => {
+        if (!isSttPaused && !isSttStopped) {
+          recognition.start();
+        } else {
+          // If stopped or paused, reflect correct buttons state
+          setSttButtonsState({
+            start: isSttStopped,
+            pause: !isSttStopped && !isSttPaused,
+            resume: !isSttStopped && isSttPaused,
+            stop: !isSttStopped
+          });
+        }
+      };
+    }
+
+    sttStartBtn.addEventListener("click", () => {
+      recognition.lang = getSelectedLanguages();
+      isSttPaused = false;
+      isSttStopped = false;
+      // Do not clear finalTranscript or sttOutput here to preserve content until stop clicked
+      recognition.start();
+      setSttButtonsState({start:false,pause:true,resume:false,stop:true});
+    });
+
+    sttPauseBtn.addEventListener("click", () => {
+      if (recognition) {
+        isSttPaused = true;
+        recognition.stop();
+        setSttButtonsState({start:false,pause:false,resume:true,stop:true});
+      }
+    });
+
+    sttResumeBtn.addEventListener("click", () => {
+      if (recognition && isSttPaused) {
+        isSttPaused = false;
+        recognition.start();
+        setSttButtonsState({start:false,pause:true,resume:false,stop:true});
+      }
+    });
+
+    sttStopBtn.addEventListener("click", () => {
+      if (recognition) {
+        isSttStopped = true;
+        isSttPaused = false;
+        recognition.stop();
+        finalTranscript = "";
+        sttOutput.value = "";
+        setSttButtonsState({start:true,pause:false,resume:false,stop:false});
+      }
+    });
+
+    // Dynamically restart recognition on language selection change if active, WITHOUT clearing transcript
+    sttLanguageSelect.addEventListener("change", () => {
+      if (recognition && !isSttPaused && !isSttStopped) {
+        recognition.stop();
+        recognition.lang = getSelectedLanguages();
+        // Preserve finalTranscript and sttOutput content
+        recognition.start();
+      }
+    });
+
+    // Initialize buttons state on page load
+    setSttButtonsState({start:true,pause:false,resume:false,stop:false});
+</script>
+</body>
+</html>
